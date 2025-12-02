@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tinder Fake</title>
+<style>
+body { margin:0; font-family: system-ui; background:#111; display:flex; justify-content:center; align-items:center; height:100vh; }
+.phone { width:360px; height:640px; background:#0f0f0f; border-radius:24px; padding:16px; box-sizing:border-box; display:flex; flex-direction:column; position:relative; box-shadow:0 10px 30px rgba(0,0,0,.7); }
+.stack { position:relative; flex:1; display:flex; justify-content:center; align-items:center; }
+.card { position:absolute; width:88%; height:85%; border-radius:14px; overflow:hidden; background:#ddd; display:flex; flex-direction:column; box-shadow:0 8px 20px rgba(0,0,0,.5); transition: transform .35s ease, opacity .35s ease; }
+.card img { width:100%; height:100%; object-fit:cover; }
+.controls { display:flex; justify-content:space-around; margin-top:10px; }
+.btn { border-radius:50%; width:60px; height:60px; border:none; cursor:pointer; font-size:28px; display:flex; justify-content:center; align-items:center; user-select:none; }
+.btn.left { background:#e85a5a; color:#fff; }
+.btn.right { background:#5ae89a; color:#fff; }
+.btn.reset { background:#555; color:#fff; width:80px; border-radius:30px; font-size:16px; }
+.gone { pointer-events:none; opacity:0; transition: transform .4s ease, opacity .4s ease; }
+footer { color:#aaa; font-size:12px; text-align:center; padding-top:6px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="stack" id="stack"></div>
+  <div class="controls">
+    <button class="btn left" id="leftBtn">✖</button>
+    <button class="btn reset" id="resetBtn">🔄</button>
+    <button class="btn right" id="rightBtn">❤</button>
+  </div>
+  <footer>Use ← e → no teclado também</footer>
+</div>
+
+<script>
+/* --- PASSO 1: Fotos já configuradas --- */
+const images = [
+  "images/foto1.jpg",
+  "images/foto2.jpg",
+  "images/foto3.jpg",
+  "images/foto4.jpg",
+  "images/foto5.jpg",
+  "images/foto6.jpg",
+  "images/foto7.jpg",
+  "images/foto8.jpg",
+  "images/foto9.jpg",
+  "images/foto10.jpg",
+  "images/foto11.jpg",
+  "images/foto12.jpg",
+  "images/foto13.jpg",
+  "images/foto14.jpg",
+  "images/foto15.jpg",
+  "images/foto16.jpg",
+  "images/foto17.jpg"
+];
+
+/* --- Código não precisa mexer abaixo --- */
+const stack = document.getElementById('stack');
+
+function createCard(imgSrc, idx){
+  const card = document.createElement('div');
+  card.className='card';
+  card.dataset.index=idx;
+  card.innerHTML = `<img src="${imgSrc}" alt="Foto ${idx+1}">`;
+  let startX=0, currentX=0, isDown=false;
+  card.addEventListener('pointerdown', e=>{
+    isDown=true; startX = e.clientX; card.setPointerCapture(e.pointerId); card.style.transition='none';
+  });
+  card.addEventListener('pointermove', e=>{
+    if(!isDown) return;
+    currentX = e.clientX - startX;
+    const rot = currentX/10;
+    card.style.transform = `translateX(${currentX}px) rotate(${rot}deg)`;
+  });
+  card.addEventListener('pointerup', e=>{
+    if(!isDown) return;
+    isDown=false; card.releasePointerCapture(e.pointerId);
+    card.style.transition='';
+    const threshold = 120;
+    if(currentX > threshold){ swipe(card,'right'); }
+    else if(currentX < -threshold){ swipe(card,'left'); }
+    else { card.style.transform=''; }
+    currentX=0;
+  });
+  return card;
+}
+
+function render(){
+  stack.innerHTML='';
+  for(let i=0;i<images.length;i++){
+    stack.appendChild(createCard(images[i], i));
+  }
+}
+
+function swipe(card, dir){
+  const off = dir==='right' ? window.innerWidth : -window.innerWidth;
+  card.classList.add('gone');
+  card.style.transform = `translateX(${off}px) rotate(${dir==='right'?20:-20}deg)`;
+  console.log('Swiped', dir, 'on', card.dataset.index);
+  setTimeout(()=>{ card.remove(); checkEmpty(); }, 400);
+}
+
+function checkEmpty(){
+  if(!stack.querySelector('.card')){
+    const empty = document.createElement('div');
+    empty.style.color='#ddd'; empty.style.textAlign='center'; empty.style.padding='20px';
+    empty.innerText = 'Acabou a pilha — clique em Reset';
+    stack.appendChild(empty);
+  }
+}
+
+document.getElementById('leftBtn').addEventListener('click', ()=>{ const c=stack.querySelector('.card'); if(c) swipe(c,'left') });
+document.getElementById('rightBtn').addEventListener('click', ()=>{ const c=stack.querySelector('.card'); if(c) swipe(c,'right') });
+document.getElementById('resetBtn').addEventListener('click', ()=>{ render(); });
+window.addEventListener('keydown', e=>{
+  if(e.key==='ArrowLeft') document.getElementById('leftBtn').click();
+  if(e.key==='ArrowRight') document.getElementById('rightBtn').click();
+});
+
+render();
+</script>
+</body>
+</html>
